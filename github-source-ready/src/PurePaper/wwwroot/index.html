@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="rainbowStarCat">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://app.purepaper.local; img-src https://thumbs.purepaper.local https://workshop-preview.purepaper.local https://app.purepaper.local data: blob:; media-src http://127.0.0.1:*; style-src 'self' 'unsafe-inline' https://app.purepaper.local; script-src 'self' https://app.purepaper.local;" />
+  <title>哈基米壁纸 ✦ 彩虹星猫动态壁纸引擎</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img class="brand-avatar" src="assets/hakimi-avatar.png" alt="哈基米" />
+          <svg class="brand-shield-svg" viewBox="0 0 36 36" fill="none">
+            <defs>
+              <linearGradient id="shieldGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#06B6D4" />
+              </linearGradient>
+            </defs>
+            <path d="M18 3L31 7.8C31.4 20.5 25.5 29.5 18 33C10.5 29.5 4.6 20.5 5 7.8L18 3Z" fill="url(#shieldGrad)" stroke="rgba(236,253,245,0.75)" stroke-width="1.5"/>
+            <path d="M15 12.2L24 18L15 23.8V12.2Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">哈基米壁纸 <span id="brandThemeTag">✦ 彩虹星猫</span></div>
+          <div class="brand-sub">零木马纯媒体动态壁纸引擎</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist">
+        <button class="nav-item active" data-tab="library" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span>我的壁纸库</span>
+          <span class="nav-badge" id="navLibraryCount">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="migrate" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4"></path>
+            <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"></path>
+          </svg>
+          <span>小红车安全搬家</span>
+          <span class="nav-pill" id="navMigratePill" hidden>可迁移</span>
+        </button>
+
+        <button class="nav-item" data-tab="security" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+          <span>安全与设置</span>
+        </button>
+      </nav>
+
+      <!-- 彩虹星猫守护伴随卡（彩虹星猫主题专属） -->
+      <div class="hakimi-mascot-card" aria-hidden="true">
+        <div class="mascot-halo"></div>
+        <div class="mascot-stars">
+          <span class="m-star s1">✦</span>
+          <span class="m-star s2">✧</span>
+          <span class="m-star s3">✦</span>
+        </div>
+        <img class="mascot-img" src="assets/hakimi-stand.png" alt="彩虹星猫 哈基米" />
+        <div class="mascot-caption">
+          <span class="mascot-pill">✦ 彩虹星猫巡逻中 · 零木马护航</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="shield-card">
+          <div class="shield-card-top">
+            <span class="status-dot green"></span>
+            <strong>三层物理防毒运行中</strong>
+          </div>
+          <p class="shield-desc">仅解析像素与视频流，无 EXE / 脚本执行器</p>
+          <div class="shield-stat">
+            <span>累计拦截危险/伪装文件</span>
+            <strong id="sidebarBlockedCount">0</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-area">
+      <!-- 小红车冲突提醒横幅 -->
+      <div class="alert-banner warning" id="weRunningBanner" hidden>
+        <div class="alert-left">
+          <span class="alert-tag">桌面层提醒</span>
+          <span>检测到「Wallpaper Engine（小红车）」正在后台运行，设置新壁纸前建议先退出小红车以免两层画面重叠。</span>
+        </div>
+        <button class="btn-ghost-sm" id="btnDismissWeBanner" type="button">知道了</button>
+      </div>
+
+      <!-- 页签1：我的壁纸库 -->
+      <section class="tab-panel active" id="tab-library">
+        <header class="page-header">
+          <div>
+            <h1>我的壁纸库</h1>
+            <p class="page-sub">每一张入库壁纸都经过扩展名白名单与文件头魔数验真，彻底告别改后缀木马</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn-primary" id="btnImportFiles" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              导入本地壁纸
+            </button>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索壁纸名称、格式或来源 ID..." />
+          </div>
+          <div class="filter-pills" id="filterPills">
+            <button class="pill active" data-filter="all" type="button">全部</button>
+            <button class="pill" data-filter="video" type="button">动态视频</button>
+            <button class="pill" data-filter="image" type="button">静态 / 动图</button>
+            <button class="pill" data-filter="favorite" type="button">已收藏</button>
+          </div>
+        </div>
+
+        <!-- 快捷小红车搬家引导条 -->
+        <div class="migrate-cta" id="emptyMigrateCta" hidden>
+          <div class="cta-content">
+            <div class="cta-icon">🚀</div>
+            <div>
+              <strong>发现本机装有小红车创意工坊壁纸！</strong>
+              <p>想脱离 Steam 自动更新风险？点击一键体检，只搬走干净视频和静态图，自动把 .exe 和私有 .pkg 挡在门外。</p>
+            </div>
+          </div>
+          <button class="btn-emerald" id="btnJumpToMigrate" type="button">去小红车安全搬家</button>
+        </div>
+
+        <!-- 拖拽导入区域 -->
+        <div class="drop-zone" id="dropZone">
+          <span class="drop-icon">📥</span>
+          <span>把本地 <b>MP4 / WEBM / MKV / PNG / JPG / GIF</b> 直接拖到这里即可入库（拖入 .exe 或改名假视频会被当场拦截）</span>
+        </div>
+
+        <!-- 壁纸网格 -->
+        <div class="wallpaper-grid" id="wallpaperGrid"></div>
+
+        <!-- 空状态 -->
+        <div class="empty-state" id="libraryEmptyState" hidden>
+          <div class="empty-emoji">🖼️</div>
+          <h3>壁纸库还没有壁纸</h3>
+          <p>你可以拖入本地高清视频/图片，或前往「小红车安全搬家」一键迁移现有干净壁纸。</p>
+        </div>
+      </section>
+
+      <!-- 页签2：小红车一键安全搬家 -->
+      <section class="tab-panel" id="tab-migrate">
+        <header class="page-header">
+          <div>
+            <h1>小红车安全搬家</h1>
+            <p class="page-sub">纯只读体检 Steam 创意工坊 <code>431960</code> 目录：绝不修改原文件夹，安全提取纯媒体壁纸</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn-primary" id="btnScanWorkshop" type="button">立即安全体检扫描</button>
+          </div>
+        </header>
+
+        <div class="path-bar glass-card">
+          <div class="path-bar-label">小红车创意工坊目录</div>
+          <input id="workshopPathInput" type="text" readonly placeholder="未自动检测到 Steam 431960 目录，请点击右侧手动指定" />
+          <button class="btn-secondary" id="btnPickWorkshopFolder" type="button">浏览目录</button>
+        </div>
+
+        <!-- 三分类统计卡片 -->
+        <div class="stats-row" id="scanStatsRow" hidden>
+          <div class="stat-card emerald">
+            <div class="stat-num" id="statSafeCount">0</div>
+            <div class="stat-title">可安全迁移媒体</div>
+            <div class="stat-desc" id="statSafeDesc">已通过魔数头校验</div>
+          </div>
+          <div class="stat-card rose">
+            <div class="stat-num" id="statThreatCount">0</div>
+            <div class="stat-title">拦截高危 / 伪装文件</div>
+            <div class="stat-desc">含 .exe / 应用类 / 改后缀假视频</div>
+          </div>
+          <div class="stat-card slate">
+            <div class="stat-num" id="statSkippedCount">0</div>
+            <div class="stat-title">跳过 .pkg 场景 / 网页</div>
+            <div class="stat-desc">小红车独占引擎，为保安全已跳过</div>
+          </div>
+        </div>
+
+        <!-- 搬家模式与操作栏 -->
+        <div class="migrate-controls glass-card" id="migrateControls" hidden>
+          <div class="storage-mode-group">
+            <label class="radio-card active">
+              <input type="radio" name="migrateStorageMode" value="copied" checked />
+              <div>
+                <strong>安全复制脱管（推荐）</strong>
+                <span>复制到哈基米本地库，彻底脱离 Steam 自动更新，之后可在 Steam 安全退订</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="migrateStorageMode" value="referenced" />
+              <div>
+                <strong>原地引用省空间</strong>
+                <span>直接读取原目录播放，不占双倍硬盘（请勿在 Steam 退订删除原文件）</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="migrate-action-row">
+            <div class="sub-tabs" id="scanSubTabs">
+              <button class="sub-tab active" data-subtab="safe" type="button">可安全迁移 (<span id="subTabSafeNum">0</span>)</button>
+              <button class="sub-tab" data-subtab="threat" type="button">已拦截高危 (<span id="subTabThreatNum">0</span>)</button>
+              <button class="sub-tab" data-subtab="skipped" type="button">跳过明细 (<span id="subTabSkippedNum">0</span>)</button>
+            </div>
+            <div class="bulk-buttons">
+              <button class="btn-secondary" id="btnSelectUnimported" type="button">全选未迁移</button>
+              <button class="btn-emerald" id="btnStartMigrate" type="button">一键迁移选中项 (<span id="selectedMigrateCount">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- 迁移进度条 -->
+          <div class="progress-wrap" id="migrateProgressWrap" hidden>
+            <div class="progress-text">
+              <span id="migrateProgressLabel">正在安全校验并迁移...</span>
+              <span id="migrateProgressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="migrateProgressFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 扫描列表容器 -->
+        <div class="scan-list" id="scanListContainer">
+          <div class="empty-state">
+            <div class="empty-emoji">🔍</div>
+            <h3>点击上方「立即安全体检扫描」</h3>
+            <p>哈基米壁纸会只读遍历你的小红车创意工坊文件夹，为你挑出干净可搬家的视频和图片。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 页签3：安全中心与系统设置 -->
+      <section class="tab-panel" id="tab-security">
+        <header class="page-header">
+          <div>
+            <h1>安全中心与性能设置</h1>
+            <p class="page-sub">底层架构拒绝一切可执行代码，全屏游戏自动让路，轻巧省电</p>
+          </div>
+        </header>
+
+        <!-- 三层物理防毒实时看板 -->
+        <div class="security-hero glass-card">
+          <div class="security-hero-left">
+            <div class="badge-emerald">三层物理防毒架构</div>
+            <h2>从原理上杜绝“赛博花柳”</h2>
+            <div class="defense-pillars">
+              <div class="pillar">
+                <strong>1. 严格纯媒体白名单</strong>
+                <p>只允许 MP4 / WEBM / MKV / MOV 与 PNG / JPG / WEBP / GIF / BMP，所有 .exe / .bat / .dll / .html 一律拒之门外。</p>
+              </div>
+              <div class="pillar">
+                <strong>2. 二进制魔数头验真</strong>
+                <p>导入前深度校验文件前 32 字节签名。把病毒改后缀冒充成 4K60FPS.mp4？识别到 MZ / ELF / ZIP 文件头当场拦截！</p>
+              </div>
+              <div class="pillar">
+                <strong>3. 零脚本断网播放沙箱</strong>
+                <p>桌面渲染器启用严格 CSP 策略，禁止外网请求、禁止弹窗、禁止 JS 执行任意系统指令。</p>
+              </div>
+            </div>
+          </div>
+          <div class="security-hero-right">
+            <div class="counter-box">
+              <div class="counter-label">累计已拦截违规/伪装文件</div>
+              <div class="counter-number" id="securityBlockedNum">0</div>
+              <div class="counter-actions">
+                <button class="btn-primary" id="btnSimulateAttack" type="button">模拟假 MP4 病毒拦截体验</button>
+                <button class="btn-secondary" id="btnTestRealFile" type="button">自选本机 .exe 实测拦截</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 性能与行为设置 -->
+        <div class="settings-grid">
+          <div class="glass-card setting-block">
+            <h3>性能守护与播放</h3>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">界面主题皮肤</div>
+                <div class="setting-desc">切换彩虹星猫专属皮肤与经典深曜翡翠主题</div>
+              </div>
+              <select id="settingTheme">
+                <option value="rainbowStarCat">彩虹星猫 ✦ 哈基米主题（默认）</option>
+                <option value="emeraldObsidian">深曜翡翠 · 经典净壁主题</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">游戏 / 全屏自动暂停</div>
+                <div class="setting-desc">玩游戏或全屏看视频时自动冻结桌面渲染，释放显卡算力</div>
+              </div>
+              <select id="settingPauseRule">
+                <option value="fullscreenOnly">全屏游戏 / 全屏应用时暂停（推荐）</option>
+                <option value="maximizedOrFullscreen">任意窗口最大化或全屏时暂停</option>
+                <option value="never">始终保持运行（不自动暂停）</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">壁纸目标显示器</div>
+                <div class="setting-desc">支持多屏独立指定播放屏幕</div>
+              </div>
+              <select id="settingMonitor"></select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">画面填充方式</div>
+                <div class="setting-desc">适配不同分辨率比例的壁纸画面</div>
+              </div>
+              <select id="settingScaleMode">
+                <option value="cover">铺满屏幕并智能裁剪（推荐）</option>
+                <option value="contain">完整居中显示（不裁剪）</option>
+                <option value="fill">强制拉伸铺满</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">默认播放倍速</div>
+                <div class="setting-desc">调慢动态节奏更省电柔和</div>
+              </div>
+              <select id="settingPlaybackRate">
+                <option value="0.5">0.5x 慢动作</option>
+                <option value="0.75">0.75x 舒缓</option>
+                <option value="1">1.0x 原速</option>
+                <option value="1.25">1.25x 轻快</option>
+                <option value="1.5">1.5x 加速</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="glass-card setting-block">
+            <h3>存储与系统集成</h3>
+
+            <div class="setting-row column-row">
+              <div class="setting-title">壁纸脱管本地库目录</div>
+              <div class="path-inline">
+                <input id="settingLibraryPath" type="text" readonly />
+                <button class="btn-secondary" id="btnPickLibraryFolder" type="button">更改目录</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">关闭主界面时最小化到系统托盘</div>
+                <div class="setting-desc">关闭窗口后立刻释放管理界面内存，仅留轻量托盘保活壁纸</div>
+              </div>
+              <label class="switch">
+                <input id="settingMinimizeToTray" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">开机静默自启（默认关闭）</div>
+                <div class="setting-desc">开启后随 Windows 启动并自动恢复上次壁纸，不弹出控制台</div>
+              </div>
+              <label class="switch">
+                <input id="settingAutoStart" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">还原 Windows 原始壁纸</div>
+                <div class="setting-desc">暂停并卸载底层挂件，恢复系统原生静态桌面壁纸</div>
+              </div>
+              <button class="btn-danger-outline" id="btnRestoreDesktop" type="button">停止并恢复系统壁纸</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部悬浮播放控制栏 -->
+    <footer class="player-bar">
+      <div class="now-playing">
+        <div class="np-thumb" id="npThumb">
+          <span>🖼️</span>
+        </div>
+        <div class="np-meta">
+          <div class="np-title" id="npTitle">尚未设置桌面壁纸</div>
+          <div class="np-status">
+            <span class="status-dot" id="npStatusDot"></span>
+            <span id="npStatusText">空闲待命中 · 点击任意壁纸卡片即可应用</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button class="icon-btn" id="btnPrev" title="上一张壁纸" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="play-btn" id="btnPlayPause" title="播放 / 暂停" type="button">
+          <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnNext" title="下一张壁纸" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+
+      <div class="volume-controls">
+        <button class="icon-btn" id="btnMute" title="静音切换" type="button">
+          <svg id="iconVolOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconVolMute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <input id="volumeSlider" type="range" min="0" max="100" value="30" />
+        <span class="vol-label" id="volLabel">静音</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 居中消息提示栈 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 隐藏的离屏视频缩略图生成器 -->
+  <video id="thumbVideo" muted playsinline crossorigin="anonymous" style="display:none"></video>
+  <canvas id="thumbCanvas" style="display:none"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
